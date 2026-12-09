@@ -1,0 +1,51 @@
+module.exports = {
+  apps: [
+    {
+      name: 'adsphere-api',
+      cwd: './apps/api',
+      script: 'dist/main.js',
+      instances: 1,
+      exec_mode: 'fork',
+      env: {
+        NODE_ENV: 'production',
+      },
+      max_memory_restart: '512M',
+      error_file: '/var/log/adsphere/api-error.log',
+      out_file: '/var/log/adsphere/api-out.log',
+      merge_logs: true,
+      time: true,
+    },
+    {
+      name: 'adsphere-web',
+      cwd: './apps/web',
+      script: 'node_modules/next/dist/bin/next',
+      args: 'start --port 3000',
+      instances: 1,
+      exec_mode: 'fork',
+      env: {
+        NODE_ENV: 'production',
+      },
+      max_memory_restart: '512M',
+      error_file: '/var/log/adsphere/web-error.log',
+      out_file: '/var/log/adsphere/web-out.log',
+      merge_logs: true,
+      time: true,
+    },
+    {
+      name: 'adsphere-monitor-worker',
+      cwd: './apps/monitor-worker',
+      script: 'dist/main.js',
+      instances: 1,
+      exec_mode: 'fork',
+      env: {
+        NODE_ENV: 'production',
+        MONITOR_WORKER_ENABLED: 'true',
+      },
+      max_memory_restart: '768M',
+      error_file: '/var/log/adsphere/monitor-worker-error.log',
+      out_file: '/var/log/adsphere/monitor-worker-out.log',
+      merge_logs: true,
+      time: true,
+    },
+  ],
+};

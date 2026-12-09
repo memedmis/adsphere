@@ -1,0 +1,1948 @@
+// Auto-generated from schema.prisma — run: node scripts/build-production-schema.mjs
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  AGENCY
+  CLIENT
+  VIEWER
+}
+
+enum OrganizationType {
+  AGENCY
+  CLIENT
+}
+
+enum IntegrationProvider {
+  GOOGLE_ADS
+  GA4
+  SEARCH_CONSOLE
+  META_ADS
+  CLARITY
+  YANDEX_METRICA
+  QUOTE_SYSTEM
+  PAYMENT_API
+  EMAIL_INBOX
+}
+
+enum EventSource {
+  GOOGLE_ADS
+  GA4
+  SEARCH_CONSOLE
+  META_ADS
+  CLARITY
+  YANDEX_METRICA
+  WEBSITE
+  GTM
+  WHATSAPP
+  PHONE
+  FORM
+  EMAIL
+  QUOTE_SYSTEM
+  PAYMENT_API
+  MANUAL
+}
+
+enum MarketingEventType {
+  AD_CLICK
+  SESSION_START
+  PAGE_VIEW
+  SCROLL
+  CTA_CLICK
+  WHATSAPP_CLICK
+  PHONE_CLICK
+  FORM_START
+  FORM_SUBMIT
+  LEAD_CREATED
+  QUOTE_CREATED
+  QUOTE_UPDATED
+  QUOTE_APPROVED
+  QUOTE_REJECTED
+  QUOTE_CANCELLED
+  PAYMENT_RECEIVED
+  SALE_COMPLETED
+  INVOICE_CREATED
+  OFFLINE_CONVERSION_UPLOADED
+  CUSTOM
+}
+
+enum QuoteStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  REFUNDED
+  CANCELLED
+}
+
+enum IdentityType {
+  PHONE
+  EMAIL
+  CRM_ID
+  CUSTOMER_ID
+  GCLID
+  YCLID
+  FBCLID
+  GBRAID
+  WBRAID
+  MSCLKID
+  TTCLID
+  GA_CLIENT_ID
+  VISITOR_ID
+  GA4_SESSION
+  METRICA_VISITOR
+  METRICA_SESSION
+  FINGERPRINT
+  IP_ADDRESS
+}
+
+enum MatchConfidence {
+  EXACT
+  HIGH
+  MEDIUM
+  LOW
+}
+
+enum MatchEntityType {
+  MARKETING_EVENT
+  QUOTE
+  PAYMENT
+  CALL
+  WHATSAPP
+  CRM
+  FORM
+  EMAIL
+}
+
+enum MatchDecisionOutcome {
+  MATCHED
+  NEW_PERSON
+  UNMATCHED
+  PENDING_REVIEW
+}
+
+enum MatchConfidenceBand {
+  CERTAIN
+  VERY_HIGH
+  POSSIBLE
+  LOW
+  NONE
+}
+
+enum MatchSignalKind {
+  PHONE
+  EMAIL
+  NAME_SIMILARITY
+  GCLID
+  GBRAID
+  WBRAID
+  FBCLID
+  MSCLKID
+  YCLID
+  UTM_SOURCE
+  UTM_MEDIUM
+  UTM_CAMPAIGN
+  UTM_CONTENT
+  UTM_TERM
+  LANDING_PAGE
+  SESSION_ID
+  VISITOR_ID
+  GA4_CLIENT_ID
+  FINGERPRINT
+  IP_ADDRESS
+  COUNTRY
+  LANGUAGE
+  MESSAGE_TIMING
+  CRM_ID
+  CUSTOMER_ID
+}
+
+enum TimelineEntryKind {
+  MARKETING
+  SESSION
+  LEAD
+  CALL
+  QUOTE
+  SALE
+  INVOICE
+  PAYMENT
+  OFFLINE_CONVERSION
+  APPOINTMENT
+  TREATMENT
+}
+
+enum AttributionModel {
+  FIRST_TOUCH
+  LAST_TOUCH
+  LINEAR
+  POSITION_BASED
+  TIME_DECAY
+}
+
+enum AttributionSnapshotEntity {
+  LEAD
+  QUOTE
+  SALE
+  INVOICE
+  PAYMENT
+}
+
+enum OfflineConversionStatus {
+  PENDING
+  PROCESSING
+  UPLOADED
+  RETRYING
+  FAILED
+  BLOCKED_BY_CONSENT
+  DEAD_LETTER
+}
+
+enum EmailParseStatus {
+  PENDING
+  PARSED
+  FAILED
+  SKIPPED
+  DUPLICATE
+}
+
+enum ConnectionStatus {
+  ACTIVE
+  EXPIRED
+  REVOKED
+  ERROR
+}
+
+enum AuditAction {
+  LOGIN
+  LOGOUT
+  REGISTER
+  PASSWORD_RESET
+  PASSWORD_CHANGE
+  TWO_FACTOR_ENABLE
+  TWO_FACTOR_DISABLE
+  GOOGLE_CONNECT
+  GOOGLE_DISCONNECT
+  GA4_CONNECT
+  SEARCH_CONSOLE_CONNECT
+  META_CONNECT
+  CLARITY_CONNECT
+  METRICA_CONNECT
+  ACCOUNT_CREATE
+  ACCOUNT_UPDATE
+  ACCOUNT_DELETE
+  SYNC_START
+  SYNC_COMPLETE
+  SYNC_ERROR
+  MONITOR_SITE_CREATE
+  MONITOR_CHECK_RUN
+  MONITOR_ALERT_RAISED
+  MONITOR_ALERT_RESOLVED
+  ENTITY_CREATE
+  ENTITY_UPDATE
+  ENTITY_DELETE
+  IDENTITY_MERGE
+  OFFLINE_CONVERSION_UPLOAD
+}
+
+enum AlertType {
+  CTR_DROP
+  CPC_INCREASE
+  SPEND_INCREASE
+  BUDGET_EXHAUSTED
+  CAMPAIGN_PAUSED
+  CONVERSIONS_DROP
+}
+
+enum NotificationType {
+  CTR_DROP
+  CPC_INCREASE
+  SPEND_INCREASE
+  CAMPAIGN_PAUSED
+  SYNC_COMPLETED
+  SYNC_FAILED
+  BUDGET_FINISHED
+  AI_REPORT_READY
+  MONITOR_ALERT
+}
+
+enum WebhookEventType {
+  CAMPAIGN_SYNC
+  REPORT_GENERATED
+  ALERT_TRIGGERED
+  USER_LOGIN
+  AI_COMPLETED
+}
+
+enum ReportScheduleFrequency {
+  DAILY
+  WEEKLY
+  MONTHLY
+}
+
+enum ReportFormat {
+  CSV
+  EXCEL
+  PDF
+}
+
+model User {
+  id               String   @id @default(cuid())
+  email            String   @unique
+  passwordHash     String?
+  firstName        String
+  lastName         String
+  role             UserRole @default(CLIENT)
+  emailVerified    Boolean  @default(false)
+  twoFactorEnabled Boolean  @default(false)
+  twoFactorSecret  String?
+  googleId         String?  @unique
+  avatarUrl        String?
+  language         String   @default("en")
+  timezone         String   @default("UTC")
+  theme            String   @default("system")
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  refreshTokens       RefreshToken[]
+  organizationMembers OrganizationMember[]
+  auditLogs           AuditLog[]
+  passwordResetTokens PasswordResetToken[]
+
+  @@map("users")
+}
+
+model RefreshToken {
+  id        String    @id @default(cuid())
+  token     String    @unique
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime  @default(now())
+  revokedAt DateTime?
+  userAgent String?
+  ipAddress String?
+
+  @@index([userId])
+  @@index([token])
+  @@map("refresh_tokens")
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@map("password_reset_tokens")
+}
+
+model Organization {
+  id        String           @id @default(cuid())
+  name      String
+  slug      String           @unique
+  type      OrganizationType @default(CLIENT)
+  parentId  String?
+  parent    Organization?    @relation("AgencyClients", fields: [parentId], references: [id])
+  clients   Organization[]   @relation("AgencyClients")
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  members           OrganizationMember[]
+  connectedAccounts ConnectedAccount[]
+  auditLogs         AuditLog[]
+  notifications     Notification[]
+  scheduledReports  ScheduledReport[]
+  branding          OrganizationBranding?
+  webhooks          Webhook[]
+  aiChatMessages    AiChatMessage[]
+  persons           Person[]
+  quotes            Quote[]
+  payments          Payment[]
+  callLogs          CallLog[]
+  emailMessages     EmailMessage[]
+  syncCheckpoints   SyncCheckpoint[]
+  syncLogs              SyncLog[]
+  alertRules            AlertRule[]
+  aiInsights            AiInsight[]
+  identityLinks         IdentityLink[]
+  marketingEvents       MarketingEvent[]
+  touchpoints           Touchpoint[]
+  timelineEntries       TimelineEntry[]
+  matchDecisions        MatchDecision[]
+  whatsappConversations WhatsAppConversation[]
+  visitors              Visitor[]
+  sessions              Session[]
+  consents              Consent[]
+  attributionSnapshots  AttributionSnapshot[]
+  offlineConversions    OfflineConversion[]
+  domainEvents          DomainEvent[]
+  outboxEvents          OutboxEvent[]
+  featureVectors        FeatureVector[]
+  currentAttributions   CurrentAttribution[]
+  attributionReplayRuns AttributionReplayRun[]
+  offlineConversionDeliveries OfflineConversionDelivery[]
+  dataQualityRemediations DataQualityRemediation[]
+  monitorSites          MonitorSite[]
+  monitorTelegramConfig MonitorTelegramConfig?
+
+  @@index([parentId])
+  @@map("organizations")
+}
+
+model OrganizationMember {
+  id             String   @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role           UserRole @default(VIEWER)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([organizationId, userId])
+  @@index([userId])
+  @@map("organization_members")
+}
+
+model ConnectedAccount {
+  id                String              @id @default(cuid())
+  organizationId    String
+  organization      Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  provider          IntegrationProvider
+  externalAccountId String?
+  accountName       String?
+  accessToken       String
+  refreshToken      String?
+  tokenExpiresAt    DateTime?
+  metadata          Json?
+  status            ConnectionStatus    @default(ACTIVE)
+  lastSyncAt        DateTime?
+  lastSyncError     String?
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  syncLogs SyncLog[]
+
+  googleAdsCampaigns      GoogleAdsCampaign[]
+  googleAdsKeywords       GoogleAdsKeyword[]
+  googleAdsDeviceMetrics  GoogleAdsDeviceMetric[]
+  googleAdsCountryMetrics GoogleAdsCountryMetric[]
+  googleAdsHourlyMetrics  GoogleAdsHourlyMetric[]
+  monitorSites            MonitorSite[]
+  ga4DailyMetrics         Ga4DailyMetric[]
+  ga4TrafficSources       Ga4TrafficSource[]
+  ga4LandingPageMetrics   Ga4LandingPageMetric[]
+  ga4UtmMetrics           Ga4UtmMetric[]
+  searchConsoleQueries    SearchConsoleQuery[]
+  metaCampaignInsights    MetaCampaignInsight[]
+  clarityDailyMetrics     ClarityDailyMetric[]
+  metricaDailyMetrics     MetricaDailyMetric[]
+  alertRules              AlertRule[]
+  aiInsights              AiInsight[]
+
+  @@unique([organizationId, provider, externalAccountId])
+  @@index([organizationId])
+  @@map("connected_accounts")
+}
+
+model AuditLog {
+  id             String       @id @default(cuid())
+  userId         String?
+  user           User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  organizationId String?
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  action         AuditAction
+  resource       String?
+  resourceId     String?
+  metadata       Json?
+  ipAddress      String?
+  userAgent      String?
+  oldValue       Json?
+  newValue       Json?
+  os             String?
+  country        String?
+  createdAt      DateTime     @default(now())
+
+  @@index([userId])
+  @@index([organizationId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+model SyncLog {
+  id                 String            @id @default(cuid())
+  connectedAccountId String?
+  connectedAccount   ConnectedAccount? @relation(fields: [connectedAccountId], references: [id], onDelete: Cascade)
+  organizationId     String?
+  organization       Organization?     @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  provider           String?
+  status             String
+  recordsProcessed   Int               @default(0)
+  errorMessage       String?
+  retryCount         Int               @default(0)
+  durationMs         Int?
+  startedAt          DateTime          @default(now())
+  completedAt        DateTime?
+  metadata           Json?
+
+  @@index([connectedAccountId])
+  @@index([organizationId])
+  @@index([startedAt])
+  @@index([status])
+  @@map("sync_logs")
+}
+
+model SyncCheckpoint {
+  id             String              @id @default(cuid())
+  organizationId String
+  organization   Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  provider       IntegrationProvider
+  scopeKey       String              @default("default")
+  cursor         String?
+  metadata       Json?
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+
+  @@unique([organizationId, provider, scopeKey])
+  @@index([organizationId, provider])
+  @@map("sync_checkpoints")
+}
+
+model GoogleAdsCampaign {
+  id                 String   @id @default(cuid())
+  connectedAccountId String
+  connectedAccount   ConnectedAccount @relation(fields: [connectedAccountId], references: [id], onDelete: Cascade)
+  campaignId         String
+  name               String
+  status             String
+  budget             Float?
+  budgetType         String?
+  startDate          String?
+  endDate            String?
+  advertisingChannel String?
+  impressions        BigInt   @default(0)
+  clicks             BigInt   @default(0)
+  costMicros         BigInt   @default(0)
+  conversions        Float    @default(0)
+  conversionValue    Float    @default(0)
+  ctr                Float    @default(0)
+  averageCpc         Float    @default(0)
+  syncedAt           DateTime @default(now())
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@unique([connectedAccountId, campaignId])
+  @@index([connectedAccountId])
+  @@map("google_ads_campaigns")
+}
+
+model GoogleAdsKeyword {
+  id                 String   @id @default(cuid())
+  connectedAccountId String
+  connectedAccount   ConnectedAccount @relation(fields: [connectedAccountId], references: [id], onDelete: Cascade)
+  campaignId         String
+  adGroupId          String
+  keywordId          String
+  text               String
+  matchType          String?
+  status             String?
+  qualityScore       Int?
+  impressions        BigInt   @default(0)
+  clicks             BigInt   @default(0)
+  costMicros         BigInt   @default(0)
+  conversions        Float    @default(0)
+  ctr                Float    @default(0)
+  averageCpc         Float    @default(0)
+  landingPageUrl     String?
+  impressionShare    Float?
+  topImpressionRate  Float?
+  syncedAt           DateTime @default(now())
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@unique([connectedAccountId, keywordId])
+  @@index([connectedAccountId])
+  @@map("google_ads_keywords")
+}
+
+model Ga4DailyMetric {
+  id                 String   @id @default(cuid())
+  connectedAccountId String
+  connectedAccount   ConnectedAccount @relation(fields: [connectedAccountId], references: [id], onDelete: Cascade)
+  propertyId         String
+  date               String
+  users              Int      @default(0)
+  sessions           Int      @default(0)
+  pageViews          Int      @default(0)
+  bounceRate         Float    @default(0)
+  avgEngagementTime  Float    @default(0)
+  conversions        Float    @default(0)
+  syncedAt           DateTime @default(now())
+
+  @@unique([connectedAccountId, date])
+  @@index([connectedAccountId])
+  @@map("ga4_daily_metrics")
+}
+
+model Ga4TrafficSource {
+  id                 String @id @default(cuid())
+  connectedAccountId String
+  connectedAccount   ConnectedAccount @relation(fields: [connectedAccountId], references: [id], onDelete: Cascade)
+  date               String
+  source             String
+  medium             String
+  sessions           Int    @default(0)
+  users              Int    @default(0)
+
+  @@unique([connectedAccountId, date, source, medium])
+  @@index([connectedAccountId])
+  @@map("ga4_traffic_sources")
+}
+
+model SearchConsoleQuery {
+  id                 String @id @default(cuid())
+  connectedAccountId String
+  connectedAccount   ConnectedAccount @relation(fields: [connectedAccountId], references: [id], onDelete: Cascade)
+  date               String
+  query              String
+  clicks             Int    @default(0)
+  impressions        Int    @default(0)
+  ctr                Float  @default(0)
+  position           Float  @default(0)
+
+  @@unique([connectedAccountId, date, query])
+  @@index([connectedAccountId])
+  @@map("search_console_queries")
+}
+
+model MetaCampaignInsight {
+  id                 String   @id @default(cuid())
+  connectedAccountId String
+  connectedAccount   ConnectedAccount @relation(fields: [connectedAccountId], references: [id], onDelete: Cascade)
+  campaignId         String
+  campaignName       String
+  date               String
+  spend              Float    @default(0)
+  reach              Int      @default(0)
+  impressions        Int      @default(0)
+  clicks             Int      @default(0)
+  cpm                Float    @default(0)
+  ctr                Float    @default(0)
+  frequency          Float    @default(0)
+  leads              Int      @default(0)
+  conversions        Float    @default(0)
+  syncedAt           DateTime @default(now())
+
+  @@unique([connectedAccountId, campaignId, date])
+  @@index([connectedAccountId])
+  @@map("meta_campaign_insights")
+}
+
+model ClarityDailyMetric {
+  id                 String   @id @default(cuid())
+  connectedAccountId String
+  connectedAccount   ConnectedAccount @relation(fields: [connectedAccountId], references: [id], onDelete: Cascade)
+  date               String
+  sessions           Int      @default(0)
+  deadClicks         Int      @default(0)
+  rageClicks         Int      @default(0)
+  quickBacks         Int      @default(0)
+  syncedAt           DateTime @default(now())
+
+  @@unique([connectedAccountId, date])
+  @@index([connectedAccountId])
+  @@map("clarity_daily_metrics")
+}
+
+model MetricaDailyMetric {
+  id                     String   @id @default(cuid())
+  connectedAccountId     String
+  connectedAccount       ConnectedAccount @relation(fields: [connectedAccountId], references: [id], onDelete: Cascade)
+  date                   String
+  visits                 Int      @default(0)
+  users                  Int      @default(0)
+  pageviews              Int      @default(0)
+  bounceRate             Float    @default(0)
+  pageDepth              Float    @default(0)
+  avgVisitDurationSeconds Float   @default(0)
+  goalReaches            Int      @default(0)
+  syncedAt               DateTime @default(now())
+
+  @@unique([connectedAccountId, date])
+  @@index([connectedAccountId])
+  @@map("metrica_daily_metrics")
+}
+
+model AlertRule {
+  id                 String    @id @default(cuid())
+  organizationId     String
+  organization       Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  connectedAccountId String?
+  connectedAccount   ConnectedAccount? @relation(fields: [connectedAccountId], references: [id], onDelete: SetNull)
+  type               AlertType
+  threshold          Float
+  enabled            Boolean   @default(true)
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+  events             AlertEvent[]
+
+  @@index([organizationId])
+  @@map("alert_rules")
+}
+
+model AlertEvent {
+  id           String    @id @default(cuid())
+  ruleId       String
+  rule         AlertRule @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+  message      String
+  currentValue Float?
+  resolved     Boolean   @default(false)
+  createdAt    DateTime  @default(now())
+
+  @@index([ruleId])
+  @@index([createdAt])
+  @@map("alert_events")
+}
+
+model AiInsight {
+  id                 String   @id @default(cuid())
+  organizationId     String
+  organization       Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  connectedAccountId String?
+  connectedAccount   ConnectedAccount? @relation(fields: [connectedAccountId], references: [id], onDelete: SetNull)
+  title              String
+  content            String
+  insightType        String
+  createdAt          DateTime @default(now())
+
+  @@index([organizationId])
+  @@index([createdAt])
+  @@map("ai_insights")
+}
+
+model Ga4LandingPageMetric {
+  id                 String @id @default(cuid())
+  connectedAccountId String
+  connectedAccount   ConnectedAccount @relation(fields: [connectedAccountId], references: [id], onDelete: Cascade)
+  date               String
+  pagePath           String
+  country            String @default("all")
+  campaign           String @default("all")
+  device             String @default("all")
+  sessions           Int    @default(0)
+  users              Int    @default(0)
+  bounceRate         Float  @default(0)
+  avgEngagementTime  Float  @default(0)
+  scrollPercent      Float  @default(0)
+  ctaClicks          Int    @default(0)
+  whatsappClicks     Int    @default(0)
+  formSubmits        Int    @default(0)
+  phoneClicks        Int    @default(0)
+  conversions        Float  @default(0)
+  conversionRate     Float  @default(0)
+  syncedAt           DateTime @default(now())
+
+  @@unique([connectedAccountId, date, pagePath, country, campaign, device])
+  @@index([connectedAccountId])
+  @@map("ga4_landing_page_metrics")
+}
+
+model Ga4UtmMetric {
+  id                 String @id @default(cuid())
+  connectedAccountId String
+  connectedAccount   ConnectedAccount @relation(fields: [connectedAccountId], references: [id], onDelete: Cascade)
+  date               String
+  utmSource          String @default("(direct)")
+  utmMedium          String @default("(none)")
+  utmCampaign        String @default("(not set)")
+  utmContent         String @default("(not set)")
+  utmTerm            String @default("(not set)")
+  gclid              String @default("")
+  sessions           Int    @default(0)
+  users              Int    @default(0)
+  conversions        Float  @default(0)
+  cost               Float  @default(0)
+  clicks             Int    @default(0)
+  syncedAt           DateTime @default(now())
+
+  @@unique([connectedAccountId, date, utmSource, utmMedium, utmCampaign, utmContent, utmTerm, gclid])
+  @@index([connectedAccountId])
+  @@map("ga4_utm_metrics")
+}
+
+model GoogleAdsDeviceMetric {
+  id                 String @id @default(cuid())
+  connectedAccountId String
+  connectedAccount   ConnectedAccount @relation(fields: [connectedAccountId], references: [id], onDelete: Cascade)
+  date               String
+  device             String
+  spend              Float  @default(0)
+  ctr                Float  @default(0)
+  cpa                Float  @default(0)
+  conversions        Float  @default(0)
+  sessions           Int    @default(0)
+  bounceRate         Float  @default(0)
+  syncedAt           DateTime @default(now())
+
+  @@unique([connectedAccountId, date, device])
+  @@index([connectedAccountId])
+  @@map("google_ads_device_metrics")
+}
+
+model GoogleAdsCountryMetric {
+  id                 String @id @default(cuid())
+  connectedAccountId String
+  connectedAccount   ConnectedAccount @relation(fields: [connectedAccountId], references: [id], onDelete: Cascade)
+  date               String
+  countryCode        String
+  countryName        String
+  spend              Float  @default(0)
+  ctr                Float  @default(0)
+  clicks             Int    @default(0)
+  conversions        Float  @default(0)
+  sessions           Int    @default(0)
+  revenue            Float  @default(0)
+  syncedAt           DateTime @default(now())
+
+  @@unique([connectedAccountId, date, countryCode])
+  @@index([connectedAccountId])
+  @@map("google_ads_country_metrics")
+}
+
+model GoogleAdsHourlyMetric {
+  id                 String @id @default(cuid())
+  connectedAccountId String
+  connectedAccount   ConnectedAccount @relation(fields: [connectedAccountId], references: [id], onDelete: Cascade)
+  date               String
+  hour               Int
+  spend              Float  @default(0)
+  clicks             Int    @default(0)
+  ctr                Float  @default(0)
+  conversions        Float  @default(0)
+  syncedAt           DateTime @default(now())
+
+  @@unique([connectedAccountId, date, hour])
+  @@index([connectedAccountId])
+  @@map("google_ads_hourly_metrics")
+}
+
+model Notification {
+  id             String           @id @default(cuid())
+  organizationId String
+  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  userId         String?
+  type           NotificationType
+  title          String
+  message        String
+  read           Boolean          @default(false)
+  metadata       Json?
+  createdAt      DateTime         @default(now())
+
+  @@index([organizationId])
+  @@index([userId])
+  @@index([read])
+  @@index([createdAt])
+  @@index([organizationId, userId, read])
+  @@map("notifications")
+}
+
+model AiChatMessage {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  userId         String
+  role           String
+  content        String
+  createdAt      DateTime     @default(now())
+
+  @@index([organizationId, userId])
+  @@index([createdAt])
+  @@map("ai_chat_messages")
+}
+
+model ScheduledReport {
+  id             String                  @id @default(cuid())
+  organizationId String
+  organization   Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  userId         String
+  name           String
+  frequency      ReportScheduleFrequency
+  format         ReportFormat
+  email          String
+  enabled        Boolean                 @default(true)
+  lastRunAt      DateTime?
+  nextRunAt      DateTime?
+  createdAt      DateTime                @default(now())
+  updatedAt      DateTime                @updatedAt
+
+  @@index([organizationId])
+  @@index([enabled, nextRunAt])
+  @@map("scheduled_reports")
+}
+
+model OrganizationBranding {
+  id             String       @id @default(cuid())
+  organizationId String       @unique
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  logoUrl        String?
+  faviconUrl     String?
+  primaryColor   String       @default("#18181b")
+  loginTitle     String?
+  loginSubtitle  String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@map("organization_branding")
+}
+
+model Webhook {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  url            String
+  secret         String
+  events         String
+  enabled        Boolean      @default(true)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  deliveries     WebhookDelivery[]
+
+  @@index([organizationId])
+  @@map("webhooks")
+}
+
+model WebhookDelivery {
+  id           String   @id @default(cuid())
+  webhookId    String
+  webhook      Webhook  @relation(fields: [webhookId], references: [id], onDelete: Cascade)
+  event        String
+  payload      String
+  statusCode   Int?
+  responseBody String?
+  success      Boolean  @default(false)
+  createdAt    DateTime @default(now())
+
+  @@index([webhookId])
+  @@index([createdAt])
+  @@map("webhook_deliveries")
+}
+
+enum LogCategory {
+  API
+  CRON
+  QUEUE
+  SYNC
+  AI
+  WEBHOOK
+}
+
+enum ErrorSeverity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum ErrorStatus {
+  OPEN
+  RESOLVED
+  IGNORED
+}
+
+enum BackupType {
+  DATABASE
+  SETTINGS
+  MANUAL
+  SCHEDULED
+}
+
+model AppLog {
+  id        String      @id @default(cuid())
+  category  LogCategory
+  level     String
+  message   String
+  context   Json?
+  createdAt DateTime    @default(now())
+
+  @@index([category, createdAt])
+  @@map("app_logs")
+}
+
+model ErrorLog {
+  id         String        @id @default(cuid())
+  route      String?
+  method     String?
+  userId     String?
+  message    String
+  stackTrace String?
+  severity   ErrorSeverity @default(MEDIUM)
+  status     ErrorStatus   @default(OPEN)
+  request    Json?
+  response   Json?
+  resolvedAt DateTime?
+  createdAt  DateTime      @default(now())
+
+  @@index([status])
+  @@index([severity])
+  @@index([createdAt])
+  @@map("error_logs")
+}
+
+model FailedLoginAttempt {
+  id        String   @id @default(cuid())
+  email     String
+  ipAddress String?
+  userAgent String?
+  country   String?
+  createdAt DateTime @default(now())
+
+  @@index([email])
+  @@index([ipAddress])
+  @@index([createdAt])
+  @@map("failed_login_attempts")
+}
+
+model ApiHealthSnapshot {
+  id         String   @id @default(cuid())
+  service    String
+  status     String
+  latencyMs  Int
+  statusCode Int?
+  checkedAt  DateTime @default(now())
+
+  @@index([service, checkedAt])
+  @@map("api_health_snapshots")
+}
+
+model PerformanceMetric {
+  id         String   @id @default(cuid())
+  endpoint   String
+  method     String
+  durationMs Int
+  memoryMb   Float
+  createdAt  DateTime @default(now())
+
+  @@index([endpoint])
+  @@index([createdAt])
+  @@map("performance_metrics")
+}
+
+model BackupRecord {
+  id             String     @id @default(cuid())
+  organizationId String?
+  type           BackupType
+  filename       String
+  sizeBytes      Int
+  createdBy      String?
+  createdAt      DateTime   @default(now())
+
+  @@index([organizationId])
+  @@index([createdAt])
+  @@map("backup_records")
+}
+
+model Person {
+  id                  String    @id @default(cuid())
+  organizationId      String
+  organization        Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  displayName         String?
+  primaryPhone        String?
+  primaryEmail        String?
+  externalContactId   String?
+  firstSeenAt         DateTime?
+  lastSeenAt          DateTime?
+  totalQuoteAmount    Float     @default(0)
+  totalApprovedAmount Float     @default(0)
+  totalPaidAmount     Float     @default(0)
+  firstTouchAt        DateTime?
+  firstTouchSource    EventSource?
+  firstUtmSource      String?
+  firstUtmMedium      String?
+  firstUtmCampaign    String?
+  firstUtmContent     String?
+  firstUtmTerm        String?
+  firstGclid          String?
+  firstYclid          String?
+  firstFbclid         String?
+  firstLandingUrl     String?
+  firstReferrer       String?
+  gaClientId          String?
+  lastGaSessionId     String?
+  attributionSyncedAt DateTime?
+  metadata            Json?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  identityLinks   IdentityLink[]
+  touchpoints     Touchpoint[]
+  quotes          Quote[]
+  payments        Payment[]
+  visitors        Visitor[]
+  consents        Consent[]
+  attributionSnapshots AttributionSnapshot[]
+  featureVectors  FeatureVector[]
+  offlineConversions OfflineConversion[]
+  callLogs        CallLog[]
+  marketingEvents MarketingEvent[]
+  timelineEntries TimelineEntry[]
+  whatsappConversations WhatsAppConversation[]
+  matchDecisions  MatchDecision[]
+
+  @@index([organizationId])
+  @@index([organizationId, primaryPhone])
+  @@index([organizationId, primaryEmail])
+  @@index([organizationId, externalContactId])
+  @@index([organizationId, firstGclid])
+  @@index([organizationId, gaClientId])
+  @@map("persons")
+}
+
+model Visitor {
+  id                String       @id @default(cuid())
+  organizationId    String
+  organization      Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  personId          String?
+  person            Person?      @relation(fields: [personId], references: [id], onDelete: SetNull)
+  anonymousId       String?
+  gaClientId        String?
+  gclid             String?
+  gbraid            String?
+  wbraid            String?
+  msclkid           String?
+  fbclid            String?
+  ttclid            String?
+  deviceFingerprint String?
+  firstSeenAt       DateTime     @default(now())
+  lastSeenAt        DateTime     @default(now())
+  sessions          Session[]
+  touchpoints       Touchpoint[]
+
+  @@unique([organizationId, anonymousId])
+  @@index([organizationId, personId])
+  @@index([organizationId, gclid])
+  @@index([organizationId, gaClientId])
+  @@index([organizationId, deviceFingerprint])
+  @@map("visitors")
+}
+
+model Session {
+  id          String       @id @default(cuid())
+  organizationId String
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  externalSessionId String?
+  visitorId   String
+  visitor     Visitor      @relation(fields: [visitorId], references: [id], onDelete: Cascade)
+  startedAt   DateTime
+  endedAt     DateTime?
+  landingPage String?
+  referrer    String?
+  userAgent   String?
+  browser     String?
+  os          String?
+  device      String?
+  ip          String?
+  country     String?
+  city        String?
+  touchpoints Touchpoint[]
+
+  @@index([organizationId, startedAt])
+  @@unique([organizationId, externalSessionId])
+  @@index([visitorId, startedAt])
+  @@map("sessions")
+}
+
+model Consent {
+  id                 String       @id @default(cuid())
+  organizationId     String
+  organization       Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  personId           String?
+  person             Person?      @relation(fields: [personId], references: [id], onDelete: SetNull)
+  visitorId          String?
+  analyticsStorage   Boolean?
+  adStorage          Boolean?
+  adUserData         Boolean?
+  adPersonalization  Boolean?
+  consentTime        DateTime
+  consentVersion     String
+  legalBasis         String?
+  region             String?
+  source             String?
+  revokedAt          DateTime?
+  createdAt          DateTime     @default(now())
+
+  @@index([organizationId, personId, consentTime])
+  @@index([organizationId, visitorId, consentTime])
+  @@map("consents")
+}
+
+model AttributionSnapshot {
+  id              String                    @id @default(cuid())
+  organizationId  String
+  organization    Organization              @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  personId        String
+  person          Person                    @relation(fields: [personId], references: [id], onDelete: Cascade)
+  entityType      AttributionSnapshotEntity
+  entityId        String
+  model           AttributionModel
+  confidence      Int
+  confidenceBreakdown Json?
+  firstTouch      Json
+  lastTouch       Json
+  credits         Json
+  source          String
+  idempotencyKey  String
+  timelineEntryId String?
+  timelineEntry   TimelineEntry?            @relation(fields: [timelineEntryId], references: [id], onDelete: SetNull)
+  createdAt       DateTime                  @default(now())
+
+  @@unique([organizationId, idempotencyKey])
+  @@index([organizationId, entityType, entityId])
+  @@index([personId, createdAt])
+  @@map("attribution_snapshots")
+}
+
+/// Mutable "current best guess" attribution projection produced by the Replay Engine.
+/// Snapshots above are NEVER touched by replay; only rows in this table are recomputed.
+model CurrentAttribution {
+  id                  String                    @id @default(cuid())
+  organizationId      String
+  organization        Organization              @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  personId            String
+  entityType          AttributionSnapshotEntity
+  entityId            String
+  model               AttributionModel
+  confidence          Int
+  confidenceBreakdown Json
+  credits             Json
+  algorithmVersion    Int                       @default(1)
+  replayBatchId       String?
+  computedAt          DateTime                  @default(now())
+  createdAt           DateTime                  @default(now())
+  updatedAt           DateTime                  @updatedAt
+
+  @@unique([organizationId, entityType, entityId, model])
+  @@index([organizationId, replayBatchId])
+  @@index([personId])
+  @@map("current_attributions")
+}
+
+/// Idempotent remediation ledger for the Data Quality Engine — one row per
+/// (organization, check, entity) so the same issue is never "fixed" twice.
+model DataQualityRemediation {
+  id             String   @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  checkId        String
+  entityId       String
+  action         String
+  status         String   @default("APPLIED")
+  detail         Json?
+  createdAt      DateTime @default(now())
+
+  @@unique([organizationId, checkId, entityId])
+  @@index([organizationId, status])
+  @@map("data_quality_remediations")
+}
+
+/// Append-only replay run ledger — one row per replay invocation (dry-run or applied).
+model AttributionReplayRun {
+  id              String   @id @default(cuid())
+  organizationId  String
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  scope           String
+  scopeParams     Json
+  dryRun          Boolean  @default(true)
+  status          String   @default("RUNNING")
+  updatedCount    Int      @default(0)
+  errorCount      Int      @default(0)
+  conflictCount   Int      @default(0)
+  startedAt       DateTime @default(now())
+  finishedAt      DateTime?
+  report          Json?
+  triggeredBy     String?
+
+  @@index([organizationId, startedAt])
+  @@map("attribution_replay_runs")
+}
+
+model DomainEvent {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  aggregateType  String
+  aggregateId    String
+  eventType      String
+  schemaVersion  Int          @default(1)
+  correlationId  String?
+  causationId    String?
+  idempotencyKey String
+  payload        Json
+  occurredAt     DateTime
+  createdAt      DateTime     @default(now())
+  outboxEvents   OutboxEvent[]
+
+  @@unique([organizationId, idempotencyKey])
+  @@index([organizationId, aggregateType, aggregateId, occurredAt])
+  @@index([organizationId, eventType, occurredAt])
+  @@map("domain_events")
+}
+
+model OutboxEvent {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  domainEventId  String
+  domainEvent    DomainEvent  @relation(fields: [domainEventId], references: [id], onDelete: Cascade)
+  topic          String
+  payload        Json
+  availableAt    DateTime     @default(now())
+  processedAt    DateTime?
+  attempts       Int          @default(0)
+  lastError      String?
+  createdAt      DateTime     @default(now())
+
+  @@index([processedAt, availableAt])
+  @@index([organizationId, topic])
+  @@map("outbox_events")
+}
+
+model FeatureVector {
+  id                           String       @id @default(cuid())
+  organizationId               String
+  organization                 Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  personId                     String
+  person                       Person       @relation(fields: [personId], references: [id], onDelete: Cascade)
+  visitCount                   Int          @default(0)
+  sessionCount                 Int          @default(0)
+  quoteCount                   Int          @default(0)
+  paymentCount                 Int          @default(0)
+  averageSessionDuration       Float        @default(0)
+  daysSinceFirstVisit          Int          @default(0)
+  campaignCount                Int          @default(0)
+  deviceCount                  Int          @default(0)
+  predictedPurchaseProbability Float?
+  leadScore                    Float?
+  calculatedAt                 DateTime     @default(now())
+
+  @@unique([organizationId, personId])
+  @@index([organizationId, calculatedAt])
+  @@map("feature_vectors")
+}
+
+model IdentityLink {
+  id             String          @id @default(cuid())
+  organizationId String
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  personId       String
+  person         Person          @relation(fields: [personId], references: [id], onDelete: Cascade)
+  type           IdentityType
+  value          String
+  confidence     MatchConfidence @default(EXACT)
+  source         EventSource?
+  createdAt      DateTime        @default(now())
+
+  @@unique([organizationId, type, value])
+  @@index([personId])
+  @@map("identity_links")
+}
+
+model MarketingEvent {
+  id              String             @id @default(cuid())
+  organizationId  String
+  organization    Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  personId        String?
+  person          Person?            @relation(fields: [personId], references: [id], onDelete: SetNull)
+  source          EventSource
+  eventType       MarketingEventType
+  dedupeKey       String?
+  occurredAt      DateTime
+  sessionId       String?
+  visitorId       String?
+  gclid           String?
+  gbraid          String?
+  wbraid          String?
+  msclkid         String?
+  ttclid          String?
+  gaClientId      String?
+  yclid           String?
+  fbclid          String?
+  utmSource       String?
+  utmMedium       String?
+  utmCampaign     String?
+  utmContent      String?
+  utmTerm         String?
+  landingUrl      String?
+  referrer        String?
+  phone           String?
+  email           String?
+  payload         Json?
+  matchConfidence MatchConfidence?
+  ingestedAt      DateTime           @default(now())
+
+  touchpoints Touchpoint[]
+
+  timelineEntries TimelineEntry[]
+
+  @@unique([organizationId, dedupeKey])
+  @@index([organizationId, occurredAt])
+  @@index([organizationId, personId, occurredAt])
+  @@index([personId])
+  @@index([organizationId, phone])
+  @@index([organizationId, email])
+  @@index([organizationId, gclid])
+  @@index([organizationId, gaClientId])
+  @@index([organizationId, sessionId])
+  @@index([organizationId, visitorId])
+  @@map("marketing_events")
+}
+
+model Touchpoint {
+  id               String             @id @default(cuid())
+  organizationId   String
+  organization     Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  personId         String
+  person           Person             @relation(fields: [personId], references: [id], onDelete: Cascade)
+  marketingEventId String?
+  marketingEvent   MarketingEvent?    @relation(fields: [marketingEventId], references: [id], onDelete: SetNull)
+  quoteId          String?
+  quote            Quote?             @relation(fields: [quoteId], references: [id], onDelete: SetNull)
+  paymentId        String?
+  payment          Payment?           @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+  visitorId        String?
+  visitor          Visitor?           @relation(fields: [visitorId], references: [id], onDelete: SetNull)
+  sessionId        String?
+  session          Session?           @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+  source           EventSource
+  eventType        MarketingEventType
+  title            String
+  description      String?
+  occurredAt       DateTime
+  metadata         Json?
+  createdAt        DateTime           @default(now())
+
+  timelineEntry TimelineEntry?
+
+  @@index([personId, occurredAt])
+  @@index([organizationId, occurredAt])
+  @@index([organizationId])
+  @@index([marketingEventId])
+  @@index([quoteId])
+  @@index([paymentId])
+  @@index([visitorId])
+  @@index([sessionId])
+  @@map("touchpoints")
+}
+
+model TimelineEntry {
+  id               String             @id @default(cuid())
+  organizationId   String
+  organization     Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  personId         String
+  person           Person             @relation(fields: [personId], references: [id], onDelete: Cascade)
+  kind             TimelineEntryKind
+  source           EventSource
+  eventType        MarketingEventType
+  title            String
+  description      String?
+  occurredAt       DateTime
+  marketingEventId String?
+  marketingEvent   MarketingEvent?    @relation(fields: [marketingEventId], references: [id], onDelete: SetNull)
+  touchpointId     String?            @unique
+  touchpoint       Touchpoint?        @relation(fields: [touchpointId], references: [id], onDelete: SetNull)
+  callLogId        String?            @unique
+  callLog          CallLog?           @relation(fields: [callLogId], references: [id], onDelete: SetNull)
+  quoteId          String?
+  quote            Quote?             @relation(fields: [quoteId], references: [id], onDelete: SetNull)
+  paymentId        String?
+  payment          Payment?           @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+  metadata         Json?
+  attributionSnapshots AttributionSnapshot[]
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  @@index([personId, occurredAt])
+  @@index([organizationId, occurredAt])
+  @@index([organizationId])
+  @@index([marketingEventId])
+  @@index([quoteId])
+  @@index([paymentId])
+  @@map("timeline_entries")
+}
+
+model Quote {
+  id                  String      @id @default(cuid())
+  organizationId      String
+  organization        Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  personId            String?
+  person              Person?     @relation(fields: [personId], references: [id], onDelete: SetNull)
+  externalQuoteId     String
+  externalContactId   String?
+  contactName         String?
+  phone               String?
+  email               String?
+  offering           String?
+  lineItem       String?
+  doctor              String?
+  coordinator         String?
+  amount              Float       @default(0)
+  currency            String      @default("TRY")
+  discount            Float       @default(0)
+  status              QuoteStatus @default(PENDING)
+  cancelReason        String?
+  quotedAt            DateTime
+  sourceUpdatedAt     DateTime?
+  rawPayload          Json?
+  syncedAt            DateTime    @default(now())
+  createdAt           DateTime    @default(now())
+  updatedAt           DateTime    @updatedAt
+
+  lineItems   QuoteLineItem[]
+  touchpoints Touchpoint[]
+  timelineEntries TimelineEntry[]
+  payments    Payment[]
+  offlineConversions OfflineConversion[]
+
+  @@unique([organizationId, externalQuoteId])
+  @@index([organizationId])
+  @@index([organizationId, quotedAt])
+  @@index([organizationId, status])
+  @@index([personId])
+  @@index([organizationId, phone])
+  @@index([organizationId, email])
+  @@map("quotes")
+}
+
+model QuoteLineItem {
+  id       String @id @default(cuid())
+  quoteId  String
+  quote    Quote  @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+  name     String
+  amount   Float  @default(0)
+  quantity Int    @default(1)
+
+  @@index([quoteId])
+  @@map("quote_line_items")
+}
+
+model Payment {
+  id                String        @id @default(cuid())
+  organizationId    String
+  organization      Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  personId          String?
+  person            Person?       @relation(fields: [personId], references: [id], onDelete: SetNull)
+  quoteId           String?
+  quote             Quote?        @relation(fields: [quoteId], references: [id], onDelete: SetNull)
+  externalPaymentId String
+  externalContactId String?
+  contactName       String?
+  phone             String?
+  email             String?
+  offering         String?
+  doctor            String?
+  amount            Float         @default(0)
+  currency          String        @default("TRY")
+  status            PaymentStatus @default(COMPLETED)
+  paymentMethod     String?
+  paidAt            DateTime
+  sourceUpdatedAt   DateTime?
+  rawPayload        Json?
+  syncedAt          DateTime      @default(now())
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  touchpoints Touchpoint[]
+  timelineEntries TimelineEntry[]
+  offlineConversions OfflineConversion[]
+
+  @@unique([organizationId, externalPaymentId])
+  @@index([organizationId])
+  @@index([organizationId, paidAt])
+  @@index([personId])
+  @@index([organizationId, phone])
+  @@index([organizationId, email])
+  @@map("payments")
+}
+
+model OfflineConversion {
+  id                String                  @id @default(cuid())
+  organizationId    String
+  organization      Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  personId          String?
+  person            Person?                 @relation(fields: [personId], references: [id], onDelete: SetNull)
+  quoteId           String?
+  quote             Quote?                  @relation(fields: [quoteId], references: [id], onDelete: SetNull)
+  paymentId         String?
+  payment           Payment?                @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+  conversionType    String
+  conversionTime    DateTime
+  conversionValue   Float?
+  currency          String?
+  gclid             String?
+  enhancedData      Json?
+  status            OfflineConversionStatus @default(PENDING)
+  idempotencyKey    String
+  attempts          Int                     @default(0)
+  lastAttemptAt     DateTime?
+  nextRetryAt       DateTime?
+  providerStatus    String?
+  providerResponse  Json?
+  providerError     String?
+  deliveryDurationMs Int?
+  uploadedAt        DateTime?
+  errorMessage      String?
+  createdAt         DateTime                @default(now())
+  updatedAt         DateTime                @updatedAt
+
+  deliveries        OfflineConversionDelivery[]
+
+  @@unique([organizationId, idempotencyKey])
+  @@index([organizationId, status, createdAt])
+  @@index([organizationId, status, nextRetryAt])
+  @@index([personId])
+  @@map("offline_conversions")
+}
+
+/// Append-only provider delivery ledger — every upload attempt is logged here and never mutated.
+model OfflineConversionDelivery {
+  id                    String             @id @default(cuid())
+  organizationId        String
+  organization          Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  conversionId          String
+  conversion            OfflineConversion  @relation(fields: [conversionId], references: [id], onDelete: Cascade)
+  provider              String             @default("GOOGLE_ADS")
+  providerConversionId  String?
+  providerRequestId     String?
+  requestPayload        Json
+  responsePayload       Json?
+  status                String
+  httpStatus            Int?
+  attempt               Int
+  durationMs            Int?
+  createdAt             DateTime           @default(now())
+
+  @@index([organizationId, conversionId, createdAt])
+  @@index([organizationId, status, createdAt])
+  @@map("offline_conversion_deliveries")
+}
+
+model CallLog {
+  id             String      @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  personId       String?
+  person         Person?     @relation(fields: [personId], references: [id], onDelete: SetNull)
+  externalCallId String?
+  phone          String
+  callerPhone    String?
+  direction      String      @default("inbound")
+  durationSec    Int         @default(0)
+  answered       Boolean     @default(false)
+  utmSource      String?
+  utmMedium      String?
+  utmCampaign    String?
+  landingUrl     String?
+  trackingNumber String?
+  occurredAt     DateTime
+  rawPayload     Json?
+  createdAt      DateTime    @default(now())
+
+  timelineEntries TimelineEntry[]
+
+  @@unique([organizationId, externalCallId])
+  @@index([organizationId, occurredAt])
+  @@index([personId])
+  @@index([organizationId, phone])
+  @@map("call_logs")
+}
+
+model EmailMessage {
+  id               String           @id @default(cuid())
+  organizationId   String
+  organization     Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  messageId        String
+  subject          String?
+  fromAddress      String?
+  receivedAt       DateTime
+  rawBody          String
+  textBody         String?
+  htmlBody         String?
+  parsedPayload    Json?
+  parserId         String?
+  parseStatus      EmailParseStatus @default(PENDING)
+  personId         String?
+  marketingEventId String?
+  errorMessage     String?
+  processedAt      DateTime?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  @@unique([organizationId, messageId])
+  @@index([organizationId, receivedAt])
+  @@index([organizationId, parseStatus])
+  @@index([personId])
+  @@map("email_messages")
+}
+
+model MatchDecision {
+  id             String               @id @default(cuid())
+  organizationId String
+  organization   Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  personId       String?
+  person         Person?              @relation(fields: [personId], references: [id], onDelete: SetNull)
+  entityType     MatchEntityType
+  entityId       String?
+  outcome        MatchDecisionOutcome
+  score          Int                  @default(0)
+  confidenceBand MatchConfidenceBand  @default(NONE)
+  primarySignal  MatchSignalKind?
+  evidence       Json                 @default("[]")
+  candidates     Json?
+  source         EventSource?
+  occurredAt     DateTime?
+  aiSummary      String?
+  createdAt      DateTime             @default(now())
+
+  whatsappConversations WhatsAppConversation[]
+
+  @@index([organizationId, createdAt])
+  @@index([organizationId, personId])
+  @@index([organizationId, outcome])
+  @@index([organizationId, entityType, entityId])
+  @@map("match_decisions")
+}
+
+model WhatsAppConversation {
+  id               String         @id @default(cuid())
+  organizationId   String
+  organization     Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  personId         String?
+  person           Person?        @relation(fields: [personId], references: [id], onDelete: SetNull)
+  phone            String
+  displayName      String?
+  conversationId   String?
+  chatId           String?
+  firstMessageAt   DateTime?
+  lastMessageAt    DateTime?
+  tags             Json?
+  agentName        String?
+  marketingEventId String?
+  matchDecisionId  String?
+  matchDecision    MatchDecision? @relation(fields: [matchDecisionId], references: [id], onDelete: SetNull)
+  matchScore       Int?
+  payload          Json?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  @@unique([organizationId, conversationId])
+  @@index([organizationId, phone])
+  @@index([organizationId, personId])
+  @@index([personId])
+  @@index([organizationId, chatId])
+  @@index([organizationId, lastMessageAt])
+  @@map("whatsapp_conversations")
+}
+
+enum MonitorCheckStatus {
+  SUCCESS
+  WARNING
+  ERROR
+}
+
+enum MonitorHealthLevel {
+  HEALTHY
+  WARNING
+  CRITICAL
+}
+
+enum MonitorCheckType {
+  LANDING_PAGE
+  TAG_VALIDATION
+  CONSENT
+  CONVERSION
+  FULL
+}
+
+model MonitorSite {
+  id                 String             @id @default(cuid())
+  organizationId     String
+  organization       Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name               String
+  url                String
+  healthScore        Int                @default(100)
+  status             MonitorHealthLevel @default(HEALTHY)
+  monitoringActive   Boolean            @default(false)
+  connectedAccountId String?
+  connectedAccount   ConnectedAccount?  @relation(fields: [connectedAccountId], references: [id], onDelete: SetNull)
+  ga4AccountId       String?
+  lastCheckedAt      DateTime?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  landingPages  MonitorLandingPage[]
+  healthChecks  MonitorHealthCheck[]
+  alerts        MonitorAlert[]
+  healthHistory MonitorHealthHistory[]
+  tagSnapshots  MonitorTagSnapshot[]
+  scanReports   MonitorScanReport[]
+
+  @@unique([organizationId, url])
+  @@index([organizationId])
+  @@index([connectedAccountId])
+  @@map("monitor_sites")
+}
+
+model MonitorLandingPage {
+  id            String             @id @default(cuid())
+  monitorSiteId String
+  monitorSite   MonitorSite        @relation(fields: [monitorSiteId], references: [id], onDelete: Cascade)
+  url           String
+  status        MonitorHealthLevel @default(HEALTHY)
+  lastCheckedAt DateTime?
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+
+  healthChecks MonitorHealthCheck[]
+  tagSnapshots MonitorTagSnapshot[]
+
+  @@unique([monitorSiteId, url])
+  @@index([monitorSiteId])
+  @@map("monitor_landing_pages")
+}
+
+model MonitorHealthCheck {
+  id            String             @id @default(cuid())
+  monitorSiteId String
+  monitorSite   MonitorSite        @relation(fields: [monitorSiteId], references: [id], onDelete: Cascade)
+  landingPageId String?
+  landingPage   MonitorLandingPage? @relation(fields: [landingPageId], references: [id], onDelete: SetNull)
+  checkType     MonitorCheckType   @default(FULL)
+  status        MonitorCheckStatus @default(SUCCESS)
+  duration      Int                @default(0)
+  httpCode      Int?
+  loadTimeMs    Int?
+  issueCode     String?
+  userMessage   String?
+  suggestion    String?
+  errors        Json               @default("[]")
+  warnings      Json               @default("[]")
+  checks        Json?
+  createdAt     DateTime           @default(now())
+
+  screenshots MonitorScreenshot[]
+
+  @@index([monitorSiteId, createdAt])
+  @@index([landingPageId])
+  @@map("monitor_health_checks")
+}
+
+model MonitorAlert {
+  id              String             @id @default(cuid())
+  monitorSiteId   String
+  monitorSite     MonitorSite        @relation(fields: [monitorSiteId], references: [id], onDelete: Cascade)
+  issueCode       String
+  landingPageUrl  String?
+  scanReportId    String?
+  severity        String             @default("WARNING")
+  title           String
+  userMessage     String
+  suggestion      String?
+  isActive        Boolean            @default(true)
+  resolvedAt      DateTime?
+  resolvedSource  String?
+  resolutionMessage String?
+  evidence          Json?
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+
+  @@index([monitorSiteId, isActive])
+  @@index([monitorSiteId, issueCode, isActive])
+  @@index([monitorSiteId, issueCode, landingPageUrl, isActive])
+  @@map("monitor_alerts")
+}
+
+model MonitorScanReport {
+  id            String      @id @default(cuid())
+  monitorSiteId String
+  monitorSite   MonitorSite @relation(fields: [monitorSiteId], references: [id], onDelete: Cascade)
+  score         Int
+  pagesChecked  Int
+  issueCount    Int
+  summary       String
+  findings      Json
+  overview      Json?
+  createdAt     DateTime    @default(now())
+
+  @@index([monitorSiteId, createdAt])
+  @@map("monitor_scan_reports")
+}
+
+model MonitorScreenshot {
+  id           String             @id @default(cuid())
+  healthCheckId String
+  healthCheck  MonitorHealthCheck @relation(fields: [healthCheckId], references: [id], onDelete: Cascade)
+  path         String
+  createdAt    DateTime           @default(now())
+
+  @@index([healthCheckId])
+  @@map("monitor_screenshots")
+}
+
+model MonitorTagSnapshot {
+  id                    String              @id @default(cuid())
+  monitorSiteId         String
+  monitorSite           MonitorSite         @relation(fields: [monitorSiteId], references: [id], onDelete: Cascade)
+  landingPageId         String?
+  landingPage           MonitorLandingPage? @relation(fields: [landingPageId], references: [id], onDelete: SetNull)
+  hasGtm                Boolean             @default(false)
+  hasGa4                Boolean             @default(false)
+  hasAdsConversion      Boolean             @default(false)
+  consentMode           Boolean             @default(false)
+  enhancedConversion    Boolean             @default(false)
+  raw                   Json?
+  createdAt             DateTime            @default(now())
+
+  @@index([monitorSiteId, createdAt])
+  @@index([landingPageId])
+  @@map("monitor_tag_snapshots")
+}
+
+model MonitorHealthHistory {
+  id            String      @id @default(cuid())
+  monitorSiteId String
+  monitorSite   MonitorSite @relation(fields: [monitorSiteId], references: [id], onDelete: Cascade)
+  score         Int
+  breakdown     Json
+  createdAt     DateTime    @default(now())
+
+  @@index([monitorSiteId, createdAt])
+  @@map("monitor_health_history")
+}
+
+model MonitorTelegramConfig {
+  id             String       @id @default(cuid())
+  organizationId String       @unique
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  chatId         String
+  enabled        Boolean      @default(true)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@map("monitor_telegram_configs")
+}

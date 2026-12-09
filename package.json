@@ -1,0 +1,37 @@
+{
+  "name": "adsphere",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Enterprise advertising analytics platform",
+  "scripts": {
+    "dev": "turbo run dev",
+    "dev:clean": "npx --yes kill-port 3000 4000",
+    "dev:fresh": "pnpm dev:clean && turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "db:generate": "pnpm --filter @adsphere/api db:generate",
+    "db:migrate": "pnpm --filter @adsphere/api db:migrate",
+    "db:push": "pnpm --filter @adsphere/api db:push",
+    "db:prod:migrate:deploy": "pnpm --filter @adsphere/api db:prod:migrate:deploy",
+    "db:prod:migrate:status": "pnpm --filter @adsphere/api db:prod:migrate:status",
+    "db:studio": "pnpm --filter @adsphere/api db:studio",
+    "db:seed": "pnpm --filter @adsphere/api db:seed",
+    "ops:setup": "pnpm --filter @adsphere/api ops:dev",
+    "ops:backfill": "pnpm --filter @adsphere/api ops:backfill",
+    "ops:quotes": "pnpm --filter @adsphere/api ops:quotes",
+    "ops:quality": "pnpm --filter @adsphere/api ops:quality",
+    "ops:org-sync": "pnpm --filter @adsphere/api ops:org-sync",
+    "monitor:worker": "pnpm --filter @adsphere/monitor-worker dev",
+    "test": "pnpm --filter @adsphere/api test"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^25.3.0",
+    "turbo": "^2.5.4",
+    "typescript": "^5.8.3"
+  },
+  "packageManager": "pnpm@10.12.1",
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

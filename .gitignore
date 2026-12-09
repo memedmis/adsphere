@@ -1,0 +1,28 @@
+node_modules
+.pnpm-store
+dist
+.next
+.turbo
+out
+build
+.idea
+.vscode
+*.log
+coverage
+.DS_Store
+Thumbs.db
+
+# Secrets: never commit real environment files
+.env
+.env.*
+!.env.example
+!.env.production.example
+
+# Local databases and backups
+*.db
+*.db-journal
+*.sqlite
+*.bak
+
+# Generated documentation
+*.pdf
