@@ -3,9 +3,28 @@ import * as bcrypt from 'bcryptjs';
 
 const prisma = new PrismaClient();
 
+const MIN_ADMIN_PASSWORD_LENGTH = 12;
+
 function readEnv(key: string, fallback: string): string {
   const value = process.env[key]?.trim();
   return value || fallback;
+}
+
+/** Reads the first non-empty variable from `keys`, or stops the seed with a clear message. */
+function requireEnv(keys: string[], hint: string): string {
+  for (const key of keys) {
+    const value = process.env[key]?.trim();
+    if (value) return value;
+  }
+  throw new Error(`${keys[0]} is not set. ${hint}`);
+}
+
+function readAdminPassword(): string {
+  const password = requireEnv(['ADMIN_PASSWORD', 'OPS_PASSWORD'], 'Set ADMIN_PASSWORD in apps/api/.env before seeding.');
+  if (password.length < MIN_ADMIN_PASSWORD_LENGTH) {
+    throw new Error(`ADMIN_PASSWORD must be at least ${MIN_ADMIN_PASSWORD_LENGTH} characters.`);
+  }
+  return password;
 }
 
 function slugify(name: string): string {
@@ -17,8 +36,8 @@ function slugify(name: string): string {
 }
 
 async function main() {
-  const email = readEnv('ADMIN_EMAIL', readEnv('OPS_EMAIL', 'admin@adsphere.io')).toLowerCase();
-  const password = readEnv('ADMIN_PASSWORD', readEnv('OPS_PASSWORD', 'Admin123!'));
+  const email = requireEnv(['ADMIN_EMAIL', 'OPS_EMAIL'], 'Set ADMIN_EMAIL in apps/api/.env before seeding.').toLowerCase();
+  const password = readAdminPassword();
   const orgName = readEnv('ORG_NAME', 'AdSphere');
   const passwordHash = await bcrypt.hash(password, 12);
 
@@ -28,8 +47,7 @@ async function main() {
       where: { email },
       data: { passwordHash, role: UserRole.CLIENT, emailVerified: true },
     });
-    console.log('Seed admin password reset:', email);
-    console.log('Password:', password);
+    console.log('Seed admin password reset to ADMIN_PASSWORD:', email);
     return;
   }
 
@@ -69,7 +87,7 @@ async function main() {
   console.log('Seed completed successfully');
   console.log('Org:     ', orgName);
   console.log('Email:   ', email);
-  console.log('Password:', password);
+  console.log('Password: (from ADMIN_PASSWORD)');
 }
 
 main()

@@ -218,31 +218,6 @@
     animation: login-transition-hand-glow 2.8s ease-in-out forwards;
   }
 
-  .saved-login-btn-shimmer {
-    background: linear-gradient(
-      105deg,
-      transparent 40%,
-      hsl(var(--primary) / 0.08) 50%,
-      transparent 60%
-    );
-    background-size: 200% 100%;
-    animation: saved-login-shimmer 4s ease-in-out infinite;
-  }
-
-  .saved-login-btn-glow {
-    background: radial-gradient(
-      ellipse 80% 60% at 50% 100%,
-      hsl(var(--primary) / 0.12) 0%,
-      transparent 70%
-    );
-  }
-
-  .saved-login-btn-label {
-    background: linear-gradient(180deg, hsl(var(--foreground)) 0%, hsl(var(--foreground) / 0.82) 100%);
-    background-clip: text;
-    -webkit-background-clip: text;
-    color: transparent;
-  }
 
   .login-transition-content {
     animation: login-transition-content 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -376,15 +351,6 @@
     }
   }
 
-  @keyframes saved-login-shimmer {
-    0%, 100% {
-      background-position: 200% 0;
-    }
-
-    50% {
-      background-position: -200% 0;
-    }
-  }
 
   @keyframes login-transition-content {
     from {

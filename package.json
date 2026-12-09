@@ -13,6 +13,7 @@
     "db:generate": "pnpm --filter @adsphere/api db:generate",
     "db:migrate": "pnpm --filter @adsphere/api db:migrate",
     "db:push": "pnpm --filter @adsphere/api db:push",
+    "db:prod:generate": "pnpm --filter @adsphere/api db:prod:generate",
     "db:prod:migrate:deploy": "pnpm --filter @adsphere/api db:prod:migrate:deploy",
     "db:prod:migrate:status": "pnpm --filter @adsphere/api db:prod:migrate:status",
     "db:studio": "pnpm --filter @adsphere/api db:studio",

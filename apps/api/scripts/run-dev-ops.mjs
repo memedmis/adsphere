@@ -43,10 +43,12 @@ loadEnvFile();
 
 const API_URL = (process.env.API_URL || 'http://localhost:4000').replace(/\/$/, '');
 const API_BASE = API_URL.endsWith('/api/v1') ? API_URL : `${API_URL}/api/v1`;
-const EMAIL =
-  process.env.ADMIN_EMAIL || process.env.OPS_EMAIL || 'admin@adsphere.io';
-const PASSWORD =
-  process.env.ADMIN_PASSWORD || process.env.OPS_PASSWORD || 'Admin123!';
+const EMAIL = process.env.ADMIN_EMAIL || process.env.OPS_EMAIL;
+const PASSWORD = process.env.ADMIN_PASSWORD || process.env.OPS_PASSWORD;
+if (!EMAIL || !PASSWORD) {
+  console.error('ADMIN_EMAIL and ADMIN_PASSWORD must be set in apps/api/.env (the same values used by pnpm db:seed).');
+  process.exit(1);
+}
 const taskArg = process.argv.find((a) => a.startsWith('--task='));
 const TASK = taskArg ? taskArg.split('=')[1] : process.argv[2] || 'all';
 

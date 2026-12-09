@@ -13,6 +13,7 @@ import { UsersModule } from '../users/users.module';
 import { OrganizationsModule } from '../organizations/organizations.module';
 import { ConnectedAccountModule } from '../integrations/connected-account.module';
 import { MailModule } from '@/infrastructure/mail/mail.module';
+import { assertUsableJwtSecret } from './utils/jwt-secret.util';
 
 @Module({
   imports: [
@@ -20,7 +21,7 @@ import { MailModule } from '@/infrastructure/mail/mail.module';
     JwtModule.registerAsync({
       imports: [ConfigModule],
       useFactory: (configService: ConfigService) => ({
-        secret: configService.getOrThrow<string>('JWT_ACCESS_SECRET'),
+        secret: assertUsableJwtSecret(configService.get<string>('JWT_ACCESS_SECRET')),
         signOptions: {
           expiresIn: configService.get<string>('JWT_ACCESS_EXPIRES_IN', '15m') as `${number}${'s' | 'm' | 'h' | 'd'}`,
         },

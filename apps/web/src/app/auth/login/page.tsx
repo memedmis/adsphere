@@ -1,20 +1,18 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { AuthLayout } from '@/components/auth/auth-layout';
-import { AuthAlert, LoadingSpinner, OtpInput } from '@/components/auth/auth-ui';
+import { AuthAlert, CapsWarning, LoadingSpinner, OtpInput } from '@/components/auth/auth-ui';
 import { finishLoginTransition, LoginTransition, type LoginTransitionPhase } from '@/components/auth/login-transition';
-import { SavedLoginButton } from '@/components/auth/saved-login-button';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { api } from '@/lib/api';
 import { setAuthSession } from '@/lib/auth-storage';
 import { useTranslation } from '@/hooks/use-translation';
 import { useLoginPageGuard } from '@/hooks/use-login-page-guard';
 import type { AuthUser } from '@adsphere/shared';
-
-const SAVED_EMAIL = 'admin@adsphere.io';
-const SAVED_PASSWORD = 'Admin123!';
 
 type LoginStep = 'login' | 'verification';
 type TransitionPhase = LoginTransitionPhase;
@@ -23,6 +21,9 @@ export default function LoginPage() {
   const { t } = useTranslation();
   useLoginPageGuard();
   const [step, setStep] = useState<LoginStep>('login');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [isCapsOn, setIsCapsOn] = useState(false);
   const [twoFactorCode, setTwoFactorCode] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -38,8 +39,8 @@ export default function LoginPage() {
 
   async function completeLogin(twoFactor?: string) {
     const result = await api.login({
-      email: SAVED_EMAIL,
-      password: SAVED_PASSWORD,
+      email: email.trim(),
+      password,
       twoFactorCode: twoFactor,
     });
 
@@ -62,8 +63,9 @@ export default function LoginPage() {
     setLoading(false);
   }
 
-  async function handleSavedLogin() {
-    if (loading) return;
+  async function handleCredentialsSubmit(event: React.FormEvent) {
+    event.preventDefault();
+    if (loading || !email.trim() || !password) return;
     setError('');
     setLoading(true);
     setTransition('loading');
@@ -145,15 +147,55 @@ export default function LoginPage() {
     <>
       {transitionOverlay}
       <AuthLayout showBackLink={false}>
-        <div className="space-y-3 pt-2">
+        <form onSubmit={handleCredentialsSubmit} className="space-y-4 pt-2">
           {error && <AuthAlert variant="error">{error}</AuthAlert>}
-          <SavedLoginButton
-            label={t('authSavedLogin')}
-            loadingLabel={t('signingIn')}
-            loading={loading}
-            onClick={handleSavedLogin}
-          />
-        </div>
+          <div className="space-y-1.5">
+            <label htmlFor="login-email" className="text-sm font-medium">
+              {t('email')}
+            </label>
+            <Input
+              id="login-email"
+              type="email"
+              autoComplete="username"
+              required
+              autoFocus
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              disabled={loading}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between">
+              <label htmlFor="login-password" className="text-sm font-medium">
+                {t('password')}
+              </label>
+              <Link href="/auth/forgot-password" className="text-xs text-muted-foreground hover:text-foreground">
+                {t('forgotPassword')}
+              </Link>
+            </div>
+            <Input
+              id="login-password"
+              type="password"
+              autoComplete="current-password"
+              required
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              onKeyUp={(event) => setIsCapsOn(event.getModifierState('CapsLock'))}
+              disabled={loading}
+            />
+            <CapsWarning isCapsOn={isCapsOn} />
+          </div>
+          <Button type="submit" className="w-full" disabled={loading || !email.trim() || !password}>
+            {loading ? (
+              <>
+                <LoadingSpinner />
+                {t('signingIn')}
+              </>
+            ) : (
+              t('signIn')
+            )}
+          </Button>
+        </form>
       </AuthLayout>
     </>
   );
